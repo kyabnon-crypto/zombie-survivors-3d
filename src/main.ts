@@ -40,6 +40,14 @@ app.innerHTML = `
             <div class="logo-sub">全12体プレイアブル • 12ステージ＋特別ボス総進撃</div>
           </div>
           <div class="lobby-top-actions">
+            <a
+              id="btn-lobby-story"
+              href="https://substack.com/@intecode?utm_source=game_lobby&utm_medium=in_game&utm_campaign=stitchring_s1_funnel&utm_content=lobby_story_btn"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pill-btn"
+              style="text-decoration:none; display:inline-flex; align-items:center;"
+            >📖 物語を読む(無料)</a>
             <button id="btn-shop" class="pill-btn gold">🛒 ショップ (<span id="lobby-btn-count">0</span> 🟡)</button>
             <button id="btn-lobby-mute" class="pill-btn">🔊 BGM ON</button>
           </div>
@@ -184,6 +192,16 @@ app.innerHTML = `
           <button id="btn-next-stage" class="play-btn hidden" style="padding:12px 24px; font-size:16px;">次のステージへ！</button>
           <button id="btn-retry" class="play-btn" style="padding:12px 24px; font-size:16px;">もう一度</button>
           <button id="btn-to-lobby" class="pill-btn" style="padding:12px 18px;">ロビー・ショップへ</button>
+        </div>
+        <div class="substack-result-cta" style="margin-top:12px; padding-top:10px; border-top:1px dashed rgba(255,255,255,0.2); text-align:center; font-size:13px;">
+          <span style="opacity:0.9;">🌙 この駅の物語をBGM付きで読む（毎週金曜・全話無料）</span>
+          <a
+            id="btn-result-story"
+            href="https://substack.com/@intecode?utm_source=game_result&utm_medium=in_game&utm_campaign=stitchring_s1_funnel&utm_content=result_modal_cta"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="display:inline-block; margin-left:8px; color:#ffd166; font-weight:700; text-decoration:underline;"
+          >Stitchring Town on Substack 🚃</a>
         </div>
       </div>
     </div>
