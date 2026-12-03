@@ -42,7 +42,7 @@ app.innerHTML = `
           <div class="lobby-top-actions">
             <a
               id="btn-lobby-story"
-              href="https://substack.com/@intecode?utm_source=game_lobby&utm_medium=in_game&utm_campaign=stitchring_s1_funnel&utm_content=lobby_story_btn"
+              href="https://intecode.substack.com?utm_source=game_lobby&utm_medium=in_game&utm_campaign=stitchring_s1_funnel&utm_content=lobby_story_btn"
               target="_blank"
               rel="noopener noreferrer"
               class="pill-btn"
@@ -197,7 +197,7 @@ app.innerHTML = `
           <span style="opacity:0.9;">🌙 この駅の物語をBGM付きで読む（毎週金曜・全話無料）</span>
           <a
             id="btn-result-story"
-            href="https://substack.com/@intecode?utm_source=game_result&utm_medium=in_game&utm_campaign=stitchring_s1_funnel&utm_content=result_modal_cta"
+            href="https://intecode.substack.com?utm_source=game_result&utm_medium=in_game&utm_campaign=stitchring_s1_funnel&utm_content=result_modal_cta"
             target="_blank"
             rel="noopener noreferrer"
             style="display:inline-block; margin-left:8px; color:#ffd166; font-weight:700; text-decoration:underline;"
