@@ -4,8 +4,8 @@ Three.js + TypeScript で構築された、羊毛フェルト人形ゾンビ12�
 Substack の日英バイリンガル連載 **『夜だけ現れる、僕たちの町 / Stitchring Town』**（毎週金曜 21:00 JST・本編全話無料）の公式連動ワールドとして公開しています。
 
 - 🎮 **Play Live in Browser（無料・インストール不要）**: https://kyabnon-crypto.github.io/zombie-survivors-3d/
-- 📖 **Read the Free Weekly Bilingual Story（Substack 連載）**: https://substack.com/@intecode?utm_source=github&utm_medium=referral&utm_campaign=stitchring_s1_launch&utm_content=readme_hero
-- 🧵 **Production Vault（全12体三面図・AIストップモーション裏話・高音質 WAV サントラ）**: https://substack.com/@intecode?utm_source=github&utm_medium=referral&utm_campaign=stitchring_s1_vault&utm_content=readme_vault
+- 📖 **Read the Free Weekly Bilingual Story（Substack 連載）**: https://intecode.substack.com?utm_source=github&utm_medium=referral&utm_campaign=stitchring_s1_launch&utm_content=readme_hero
+- 🧵 **Production Vault（全12体三面図・AIストップモーション裏話・高音質 WAV サントラ）**: https://intecode.substack.com?utm_source=github&utm_medium=referral&utm_campaign=stitchring_s1_vault&utm_content=readme_vault
 
 ## ✨ Features
 - **全12体のプレイアブル羊毛フェルトゾンビ**（1番駅・月夜の墓場 〜 12番駅・真・紅月フィナーレ城）
