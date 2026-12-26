@@ -4,7 +4,7 @@ export type BgmMode = 'main' | 'boss';
 
 export class SoundEngine {
   private ctx: AudioContext | null = null;
-  private tracks: Record<BgmMode, HTMLAudioElement>;
+  private bgmAudio: HTMLAudioElement;
   private playlists: Record<BgmMode, string[]>;
   private activeUrls: Record<BgmMode, string | null> = {
     main: null,
@@ -16,6 +16,7 @@ export class SoundEngine {
   };
   private muted = false;
   private bgmStarted = false;
+  private pendingBgmPlay = false;
   private currentMode: BgmMode = 'main';
 
   constructor() {
@@ -23,22 +24,18 @@ export class SoundEngine {
       main: [...NORMAL_STAGE_BGM_URLS],
       boss: [...BOSS_BGM_URLS],
     };
-    this.tracks = {
-      main: new Audio(),
-      boss: new Audio(),
-    };
-
-    (Object.keys(this.tracks) as BgmMode[]).forEach((k) => {
-      this.tracks[k].loop = false;
-      this.tracks[k].volume = k === 'main' ? 0.34 : 0.4;
-      this.tracks[k].addEventListener('ended', () => {
-        if (this.currentMode !== k || !this.bgmStarted || this.muted) return;
-        const finishedUrl = this.activeUrls[k];
-        const nextUrl = this.pickRandomTrack(k, finishedUrl);
-        if (!nextUrl) return;
-        this.setTrackSource(k, nextUrl, true);
-        void this.tracks[k].play().catch(() => {});
-      });
+    this.bgmAudio = new Audio();
+    this.bgmAudio.loop = false;
+    this.bgmAudio.preload = 'auto';
+    this.bgmAudio.volume = 0.34;
+    this.bgmAudio.addEventListener('ended', () => {
+      if (!this.bgmStarted || this.muted) return;
+      const mode = this.currentMode;
+      const finishedUrl = this.activeUrls[mode];
+      const nextUrl = this.pickRandomTrack(mode, finishedUrl);
+      if (!nextUrl) return;
+      this.setTrackSource(mode, nextUrl, true);
+      this.playBgm();
     });
   }
 
@@ -52,17 +49,35 @@ export class SoundEngine {
   }
 
   private setTrackSource(mode: BgmMode, url: string, resetTime: boolean): void {
-    const audio = this.tracks[mode];
     this.activeUrls[mode] = url;
     this.lastPlayedUrls[mode] = url;
-    if (audio.getAttribute('data-src') !== url) {
-      audio.pause();
-      audio.src = url;
-      audio.setAttribute('data-src', url);
-      audio.load();
+    this.bgmAudio.volume = mode === 'main' ? 0.34 : 0.4;
+    if (this.bgmAudio.getAttribute('data-src') !== url) {
+      this.bgmAudio.pause();
+      this.bgmAudio.src = url;
+      this.bgmAudio.setAttribute('data-src', url);
+      this.bgmAudio.load();
     }
     if (resetTime) {
-      audio.currentTime = 0;
+      try {
+        this.bgmAudio.currentTime = 0;
+      } catch {
+        // Ignore if metadata is not yet loaded
+      }
+    }
+  }
+
+  private playBgm(): void {
+    if (this.muted || !this.bgmStarted) return;
+    const playPromise = this.bgmAudio.play();
+    if (playPromise) {
+      playPromise
+        .then(() => {
+          this.pendingBgmPlay = false;
+        })
+        .catch(() => {
+          this.pendingBgmPlay = true;
+        });
     }
   }
 
@@ -85,14 +100,16 @@ export class SoundEngine {
       this.playlists[mode] = [...list];
       const curUrl = this.activeUrls[mode];
       if (curUrl && !list.includes(curUrl)) {
-        const wasPlaying = !this.tracks[mode].paused;
-        this.tracks[mode].pause();
         this.activeUrls[mode] = null;
-        if (wasPlaying && !this.muted && this.bgmStarted && this.currentMode === mode) {
-          const nextUrl = this.pickRandomTrack(mode, this.lastPlayedUrls[mode]);
-          if (nextUrl) {
-            this.setTrackSource(mode, nextUrl, true);
-            void this.tracks[mode].play().catch(() => {});
+        if (this.currentMode === mode) {
+          const wasPlaying = !this.bgmAudio.paused;
+          this.bgmAudio.pause();
+          if (wasPlaying && !this.muted && this.bgmStarted) {
+            const nextUrl = this.pickRandomTrack(mode, this.lastPlayedUrls[mode]);
+            if (nextUrl) {
+              this.setTrackSource(mode, nextUrl, true);
+              this.playBgm();
+            }
           }
         }
       }
@@ -112,52 +129,56 @@ export class SoundEngine {
     if (this.ctx && this.ctx.state === 'suspended') {
       void this.ctx.resume();
     }
+    if (this.pendingBgmPlay && this.bgmStarted && !this.muted && this.bgmAudio.paused) {
+      this.playBgm();
+    }
   }
 
   public startBgm(mode: BgmMode = 'main', forceNew = false): void {
-    this.unlock();
+    const modeChanged = this.currentMode !== mode;
     this.currentMode = mode;
     this.bgmStarted = true;
+    this.unlock();
 
-    (Object.keys(this.tracks) as BgmMode[]).forEach((k) => {
-      if (k !== mode) {
-        this.tracks[k].pause();
-      }
-    });
-
-    const active = this.tracks[mode];
     const currentUrl = this.activeUrls[mode];
     const needsNewSelection =
       forceNew || !currentUrl || !this.playlists[mode].includes(currentUrl);
 
-    if (needsNewSelection) {
-      const nextUrl = this.pickRandomTrack(mode, this.lastPlayedUrls[mode]);
-      if (nextUrl) {
-        this.setTrackSource(mode, nextUrl, true);
-      }
+    const targetUrl = needsNewSelection
+      ? this.pickRandomTrack(mode, this.lastPlayedUrls[mode])
+      : currentUrl;
+
+    if (targetUrl) {
+      this.setTrackSource(mode, targetUrl, needsNewSelection || modeChanged);
     }
 
-    if (this.muted) return;
+    if (this.muted) {
+      this.bgmAudio.pause();
+      return;
+    }
 
-    if (active.paused) {
-      void active.play().catch(() => {});
+    if (this.bgmAudio.paused || needsNewSelection || modeChanged) {
+      this.playBgm();
     }
   }
 
   public stopBgm(): void {
-    (Object.keys(this.tracks) as BgmMode[]).forEach((k) => {
-      this.tracks[k].pause();
-      this.tracks[k].currentTime = 0;
-    });
+    this.bgmAudio.pause();
+    try {
+      this.bgmAudio.currentTime = 0;
+    } catch {
+      // Ignore if metadata is not yet loaded
+    }
     this.activeUrls.main = null;
     this.activeUrls.boss = null;
     this.bgmStarted = false;
+    this.pendingBgmPlay = false;
   }
 
   public toggleMute(): boolean {
     this.muted = !this.muted;
     if (this.muted) {
-      (Object.keys(this.tracks) as BgmMode[]).forEach((k) => this.tracks[k].pause());
+      this.bgmAudio.pause();
     } else if (this.bgmStarted) {
       this.startBgm(this.currentMode, false);
     }

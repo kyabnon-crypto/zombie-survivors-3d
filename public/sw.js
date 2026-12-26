@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zombie-survivors-3d-v9';
+const CACHE_NAME = 'zombie-survivors-3d-v10';
 const PRECACHE_URLS = [
   './',
   './index.html',
