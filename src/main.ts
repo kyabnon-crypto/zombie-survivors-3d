@@ -697,6 +697,10 @@ function showResultModal(victory: boolean, summary: HudSnapshot): void {
   }
 
   resultModal.classList.remove('hidden');
+  const resultBox = resultModal.querySelector('.result-box');
+  if (resultBox) {
+    resultBox.scrollTop = 0;
+  }
 }
 
 function spawnFloatingText(x: number, y: number, text: string, color: string, isCrit = false): void {

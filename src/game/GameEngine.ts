@@ -245,6 +245,10 @@ export class GameEngine {
   private shakeStrength = 0;
   private hudSyncTimer = 0;
   private lobbyPreviewMode = true;
+  private lastWidth = 0;
+  private lastHeight = 0;
+  private resizeObserver: ResizeObserver | null = null;
+  private orientationTimer: number | null = null;
 
   constructor(container: HTMLElement, sound: SoundEngine, callbacks: GameCallbacks) {
     this.container = container;
@@ -269,6 +273,12 @@ export class GameEngine {
 
     this.handleResize();
     window.addEventListener('resize', this.handleResize);
+    window.addEventListener('orientationchange', this.handleOrientationChange);
+    window.visualViewport?.addEventListener('resize', this.handleResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.handleResize());
+      this.resizeObserver.observe(this.container);
+    }
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
 
@@ -279,19 +289,47 @@ export class GameEngine {
 
   public dispose(): void {
     cancelAnimationFrame(this.rafId);
+    if (this.orientationTimer !== null) {
+      window.clearTimeout(this.orientationTimer);
+      this.orientationTimer = null;
+    }
     window.removeEventListener('resize', this.handleResize);
+    window.removeEventListener('orientationchange', this.handleOrientationChange);
+    window.visualViewport?.removeEventListener('resize', this.handleResize);
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
     window.removeEventListener('keydown', this.onKeyDown);
     window.removeEventListener('keyup', this.onKeyUp);
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
 
+  private handleOrientationChange = (): void => {
+    this.handleResize();
+    requestAnimationFrame(() => this.handleResize());
+    if (this.orientationTimer !== null) {
+      window.clearTimeout(this.orientationTimer);
+    }
+    this.orientationTimer = window.setTimeout(() => {
+      this.orientationTimer = null;
+      this.handleResize();
+    }, 200);
+  };
+
   private handleResize = (): void => {
-    const w = this.container.clientWidth || window.innerWidth;
-    const h = this.container.clientHeight || window.innerHeight;
-    this.renderer.setSize(w, h);
-    this.camera.aspect = w / h;
-    this.camera.fov = w < h ? 58 : 46;
+    const rect = this.container.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width || this.container.clientWidth || window.innerWidth));
+    const h = Math.max(1, Math.round(rect.height || this.container.clientHeight || window.innerHeight));
+    if (w === this.lastWidth && h === this.lastHeight) return;
+    this.lastWidth = w;
+    this.lastHeight = h;
+
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setSize(w, h, false);
+
+    const aspect = w / h;
+    this.camera.aspect = aspect;
+    this.camera.fov = aspect < 1 ? Math.min(66, Math.max(52, 46 / Math.pow(aspect, 0.38))) : 46;
     this.camera.updateProjectionMatrix();
   };
 
@@ -646,6 +684,10 @@ export class GameEngine {
     this.lastTime = now;
     this.animClock += rawDt;
 
+    if (this.container.clientWidth !== this.lastWidth || this.container.clientHeight !== this.lastHeight) {
+      this.handleResize();
+    }
+
     if (this.lobbyPreviewMode && this.playerRig) {
       this.arena.update(this.animClock);
       this.playerRig.root.rotation.y = Math.sin(this.animClock * 0.7) * 0.45;
@@ -655,8 +697,8 @@ export class GameEngine {
         this.customGlbAnim.update(rawDt);
       }
       const isPortrait = (this.container.clientWidth || 1) < (this.container.clientHeight || 1);
-      this.camera.position.set(0, isPortrait ? 4.4 : 3.6, isPortrait ? 7.8 : 6.4);
-      this.camera.lookAt(0, 1.15, 0);
+      this.camera.position.set(0, isPortrait ? 4.2 : 3.6, isPortrait ? 8.2 : 6.4);
+      this.camera.lookAt(0, isPortrait ? 0.45 : 1.15, 0);
       this.renderer.render(this.scene, this.camera);
       return;
     }
@@ -1668,10 +1710,11 @@ export class GameEngine {
   private updateCamera(dt: number): void {
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
-    const isPortrait = w < h;
+    const aspect = w / Math.max(1, h);
+    const portraitFactor = aspect < 1 ? Math.min(1, (1 - aspect) / 0.55) : 0;
 
-    const targetY = isPortrait ? 17.5 : 13.5;
-    const targetZOff = isPortrait ? 14.5 : 12.2;
+    const targetY = 13.5 + portraitFactor * 7.5;
+    const targetZOff = 12.2 + portraitFactor * 4.8;
 
     if (this.shakeStrength > 0) {
       this.shakeStrength = Math.max(0, this.shakeStrength - dt * 1.8);
