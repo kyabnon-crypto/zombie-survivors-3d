@@ -41,6 +41,14 @@ app.innerHTML = `
           </div>
           <div class="lobby-top-actions">
             <a
+              id="btn-lobby-official-site"
+              href="https://stitchring-town.cloud.run/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pill-btn"
+              style="text-decoration:none; display:inline-flex; align-items:center;"
+            >🌐 公式サイト</a>
+            <a
               id="btn-lobby-story"
               href="https://intecode.substack.com?utm_source=game_lobby&utm_medium=in_game&utm_campaign=stitchring_s1_funnel&utm_content=lobby_story_btn"
               target="_blank"
@@ -202,6 +210,14 @@ app.innerHTML = `
             rel="noopener noreferrer"
             style="display:inline-block; margin-left:8px; color:#ffd166; font-weight:700; text-decoration:underline;"
           >Stitchring Town on Substack 🚃</a>
+          <span style="opacity:0.5; margin:0 6px;">|</span>
+          <a
+            id="btn-result-official-site"
+            href="https://stitchring-town.cloud.run/"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="display:inline-block; color:#9be7ff; font-weight:700; text-decoration:underline;"
+          >🌐 公式サイト</a>
         </div>
       </div>
     </div>
